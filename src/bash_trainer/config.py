@@ -19,6 +19,7 @@ class ContainerPolicy:
     workspace_bytes_limit: int = 10 * 1024 * 1024
     terminal_output_bytes_limit: int = 1 * 1024 * 1024
     workspace_tmpfs_bytes: int = 64 * 1024 * 1024
+    temp_tmpfs_bytes: int = 16 * 1024 * 1024
     network_disabled: bool = True
     read_only_rootfs: bool = True
     user: str = "1000:1000"
@@ -37,14 +38,20 @@ class ContainerPolicy:
             "workspace_bytes_limit",
             "terminal_output_bytes_limit",
             "workspace_tmpfs_bytes",
+            "temp_tmpfs_bytes",
         ):
-            if getattr(self, field_name) <= 0:
+            value = getattr(self, field_name)
+            if type(value) is not int or value <= 0:
                 raise ValueError(f"{field_name} must be a positive integer.")
         if not self.network_disabled or not self.read_only_rootfs:
             raise ValueError("V1 requires disabled networking and a read-only rootfs.")
-        uid = self.user.partition(":")[0]
-        if not uid.isdecimal() or int(uid) == 0:
-            raise ValueError("V1 containers must run as a non-root user.")
+        if not isinstance(self.user, str) or self.user.count(":") != 1:
+            raise ValueError("user must use the UID:GID format.")
+        uid, gid = self.user.split(":")
+        if not uid.isdecimal() or not gid.isdecimal():
+            raise ValueError("user must use numeric UID:GID values.")
+        if int(uid) == 0 or int(gid) == 0:
+            raise ValueError("V1 containers must use non-root UID and GID values.")
         if self.cap_drop != ("ALL",):
             raise ValueError("V1 containers must drop all Linux capabilities.")
         if not self.no_new_privileges:

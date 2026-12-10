@@ -1,2 +1,2 @@
-﻿# Le dipendenze del progetto saranno definite in una fase successiva.
-PyYAML==6.0.4
+﻿PyYAML==6.0.4
+docker==7.2.0

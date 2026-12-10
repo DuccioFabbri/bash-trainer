@@ -34,6 +34,7 @@ def test_policy_contains_approved_v1_limits() -> None:
     assert policy.workspace_bytes_limit == 10 * 1024 * 1024
     assert policy.terminal_output_bytes_limit == 1024 * 1024
     assert policy.workspace_tmpfs_bytes == 64 * 1024 * 1024
+    assert policy.temp_tmpfs_bytes == 16 * 1024 * 1024
     assert policy.network_disabled and policy.read_only_rootfs
     assert "ALL" in policy.cap_drop and policy.no_new_privileges
 
@@ -135,3 +136,29 @@ def test_cleanup_retry_does_not_change_terminal_outcome() -> None:
 
 def test_evaluation_modes_are_the_approved_three() -> None:
     assert {mode.value for mode in EvaluationMode} == {"self_assessment", "user_input", "automatic"}
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "timeout_seconds",
+        "memory_bytes",
+        "nano_cpus",
+        "pids_limit",
+        "workspace_file_limit",
+        "workspace_bytes_limit",
+        "terminal_output_bytes_limit",
+        "workspace_tmpfs_bytes",
+        "temp_tmpfs_bytes",
+    ],
+)
+@pytest.mark.parametrize("value", [True, 1.5, 0, -1])
+def test_policy_numeric_limits_require_positive_plain_integers(field: str, value: object) -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        ContainerPolicy(**{field: value})
+
+
+@pytest.mark.parametrize("user", ["0:1000", "1000:0", "1000", "1000:", ":1000", "one:1000", "1000:-1", "1000:1000:1000", 1000])
+def test_policy_rejects_invalid_uid_gid(user: object) -> None:
+    with pytest.raises(ValueError, match="UID:GID|non-root"):
+        ContainerPolicy(user=user)  # type: ignore[arg-type]
