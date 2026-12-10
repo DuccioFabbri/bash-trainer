@@ -1,0 +1,20 @@
+.terminal-frame {
+  border: 1px solid #374151;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #111827;
+}
+.terminal-status {
+  min-height: 1.6rem;
+  padding: 0.35rem 0.65rem;
+  color: #d1d5db;
+  background: #1f2937;
+  font: 0.85rem system-ui, sans-serif;
+}
+.terminal-host {
+  height: 420px;
+  padding: 0.5rem;
+}
+.terminal-host .xterm {
+  height: 100%;
+}
