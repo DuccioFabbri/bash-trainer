@@ -1,0 +1,2 @@
+# Tooling for the Bash Trainer test and development workflow.
+pytest==9.2.0
