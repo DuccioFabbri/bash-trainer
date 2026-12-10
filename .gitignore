@@ -1,0 +1,36 @@
+﻿# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.vscode/
+.idea/
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files and logs
+*.tmp
+*.temp
+*.swp
+*.log
+
+# Caches and generated development-tool files
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
