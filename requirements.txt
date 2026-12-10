@@ -1,1 +1,2 @@
 ﻿# Le dipendenze del progetto saranno definite in una fase successiva.
+PyYAML==6.0.4

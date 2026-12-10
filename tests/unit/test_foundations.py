@@ -72,6 +72,12 @@ def test_invalid_exercise_id_is_rejected(exercise_id: str) -> None:
         ExerciseRef(exercise_id, 1)
 
 
+@pytest.mark.parametrize("schema_version", [True, False, "1", 1.0, 0, -1])
+def test_invalid_schema_version_is_rejected(schema_version: object) -> None:
+    with pytest.raises(ValueError):
+        ExerciseRef("BASH-0001", schema_version)  # type: ignore[arg-type]
+
+
 def test_failed_submission_leaves_attempt_open_for_retry() -> None:
     attempt = new_attempt()
     attempt.mark_running()
