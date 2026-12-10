@@ -21,6 +21,13 @@ class AttemptStatus(StrEnum):
     ERROR = "ERROR"
 
 
+class AttemptOutcome(StrEnum):
+    SUCCESS = "SUCCESS"
+    ABANDONED = "ABANDONED"
+    INTERRUPTED = "INTERRUPTED"
+    ERROR = "ERROR"
+
+
 @dataclass(slots=True)
 class Attempt:
     attempt_id: UUID
@@ -61,7 +68,11 @@ class Attempt:
         self._finish(AttemptStatus.COMPLETED, now)
 
     def abandon(self, now: datetime | None = None) -> None:
-        self._finish(AttemptStatus.ABANDONED, now, allowed={AttemptStatus.STARTING, AttemptStatus.RUNNING})
+        self._finish(
+            AttemptStatus.ABANDONED,
+            now,
+            allowed={AttemptStatus.STARTING, AttemptStatus.RUNNING, AttemptStatus.EVALUATING},
+        )
 
     def interrupt(self, now: datetime | None = None) -> None:
         self._finish(AttemptStatus.INTERRUPTED, now, allowed={AttemptStatus.STARTING, AttemptStatus.RUNNING, AttemptStatus.EVALUATING})
@@ -107,3 +118,20 @@ _TERMINAL = {
     AttemptStatus.INTERRUPTED,
     AttemptStatus.ERROR,
 }
+
+
+@dataclass(frozen=True, slots=True)
+class OperationalAttempt:
+    """Minimal persisted lifecycle record; not an analytical history item."""
+
+    attempt_id: UUID
+    exercise_id: str
+    status: AttemptStatus
+    created_at: datetime
+    updated_at: datetime
+    deadline_at: datetime | None
+    container_id: str | None
+    outcome: AttemptOutcome | None
+    was_started: bool
+    statistics_applied: bool
+    cleanup_pending: bool

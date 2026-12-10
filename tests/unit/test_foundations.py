@@ -92,6 +92,21 @@ def test_failed_submission_leaves_attempt_open_for_retry() -> None:
     assert attempt.finished_at is not None
 
 
+def test_attempt_can_be_abandoned_during_evaluation_and_cannot_reopen() -> None:
+    attempt = new_attempt()
+    attempt.mark_running()
+    attempt.begin_evaluation()
+
+    attempt.abandon()
+
+    assert attempt.status is AttemptStatus.ABANDONED
+    assert attempt.finished_at is not None
+    with pytest.raises(ValueError):
+        attempt.begin_evaluation()
+    with pytest.raises(ValueError):
+        attempt.record_evaluation(EvaluationResult(SubmissionOutcome.SUCCESS))
+
+
 @pytest.mark.parametrize("terminal", [AttemptStatus.ABANDONED, AttemptStatus.INTERRUPTED, AttemptStatus.ERROR])
 def test_terminal_outcomes_cannot_be_reopened(terminal: AttemptStatus) -> None:
     attempt = new_attempt()
