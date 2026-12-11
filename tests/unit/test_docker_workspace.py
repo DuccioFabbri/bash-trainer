@@ -98,3 +98,15 @@ def test_rejects_tar_path_traversal_and_hardlinks() -> None:
     hardlink.linkname = "workspace/file"
     with pytest.raises(WorkspaceError, match="Unsupported archive entry"):
         inspect_workspace_archive(_archive(hardlink), ContainerPolicy())
+
+
+def test_workspace_observation_preserves_special_permission_bits() -> None:
+    executable = tarfile.TarInfo("workspace/run.sh")
+    executable.type = tarfile.REGTYPE
+    executable.mode = 0o4755
+    executable.size = 1
+    observation = inspect_workspace_archive(
+        _archive(executable, contents={"workspace/run.sh": b"x"}),
+        ContainerPolicy(),
+    )
+    assert observation.entries[0].mode == 0o4755

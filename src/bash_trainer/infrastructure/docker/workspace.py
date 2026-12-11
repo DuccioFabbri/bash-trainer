@@ -101,7 +101,7 @@ def inspect_workspace_archive(data: bytes, policy: ContainerPolicy) -> Workspace
                 if len(seen) > policy.workspace_file_limit:
                     raise WorkspaceError("Workspace exceeds the workspace entry limit.")
 
-                mode = member.mode & 0o777
+                mode = member.mode & 0o7777
                 if member.isdir():
                     entries.append(WorkspaceEntry(f"/workspace/{relative}", "directory", 0, mode))
                 elif member.isfile():

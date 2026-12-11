@@ -324,12 +324,11 @@ def _validate_expected(value: Any, input_type: str) -> None:
 def _permission_mode(value: Any, where: str) -> str:
     if not isinstance(value, str):
         raise ExerciseDefinitionError(f"{where} must be an octal permission string such as '755'.")
-    mode = value[1:] if len(value) == 4 and value.startswith("0") else value
-    if not mode or any(char not in "01234567" for char in mode) or len(mode) > 4:
-        raise ExerciseDefinitionError(f"{where} must be a valid octal permission string such as '755'.")
-    if len(mode) != 3:
-        raise ExerciseDefinitionError(f"{where} cannot set special permission bits.")
-    return mode
+    if len(value) not in {3, 4} or any(char not in "01234567" for char in value):
+        raise ExerciseDefinitionError(
+            f"{where} must be a three- or four-digit octal permission string such as '755' or '4755'."
+        )
+    return value[1:] if len(value) == 4 and value.startswith("0") else value
 
 
 def _workspace_path(value: Any, where: str) -> str:

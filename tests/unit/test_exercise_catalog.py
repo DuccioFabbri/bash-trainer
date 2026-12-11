@@ -211,7 +211,14 @@ def test_pattern_must_be_nonempty_and_only_used_for_supported_conditions(tmp_pat
 
 @pytest.mark.parametrize(
     "expected,normalized",
-    [("\"755\"", "755"), ("\"644\"", "644"), ("\"0755\"", "755")],
+    [
+        ("\"755\"", "755"),
+        ("\"644\"", "644"),
+        ("\"0755\"", "755"),
+        ("\"4755\"", "4755"),
+        ("\"2755\"", "2755"),
+        ("\"1755\"", "1755"),
+    ],
 )
 def test_permission_string_modes_are_unambiguous(
     tmp_path: Path, expected: str, normalized: str
@@ -229,8 +236,8 @@ def test_permission_string_modes_are_unambiguous(
     assert exercise.evaluation.checks[0]["expected"] == normalized
 
 
-@pytest.mark.parametrize("expected", ["\"888\"", "4755", "\"1755\""])
-def test_invalid_or_special_permission_modes_are_rejected(tmp_path: Path, expected: str) -> None:
+@pytest.mark.parametrize("expected", ["\"888\"", "\"47555\"", "\"75\"", "755"])
+def test_invalid_permission_modes_are_rejected(tmp_path: Path, expected: str) -> None:
     check = f"""type: filesystem
       path: /workspace/result
       condition: permissions
