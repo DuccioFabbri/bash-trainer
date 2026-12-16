@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import socket
 import threading
 import time
@@ -336,6 +337,49 @@ class DockerSessionManager:
     def close_client(self) -> None:
         """Close this adapter's Engine client when its owning process shuts down."""
         self.client.close()
+
+    def remove_owned_containers(self) -> tuple[str, ...]:
+        """Remove containers carrying both Bash Trainer ownership labels."""
+        removed: list[str] = []
+        try:
+            containers = self.client.containers.list(
+                all=True, filters={"label": [f"{APP_LABEL}={APP_LABEL_VALUE}"]}
+            )
+            for container in containers:
+                labels = getattr(container, "labels", {}) or {}
+                attempt_value = labels.get(ATTEMPT_LABEL)
+                if labels.get(APP_LABEL) != APP_LABEL_VALUE or not attempt_value:
+                    continue
+                try:
+                    attempt_id = UUID(attempt_value)
+                except (ValueError, TypeError, AttributeError):
+                    continue
+                ref = ContainerRef(attempt_id, container.id)
+                try:
+                    result = self.close_and_remove(ref)
+                    if result.removed:
+                        removed.append(container.id)
+                    else:
+                        logging.getLogger(__name__).error(
+                            "Docker did not confirm removal of owned container %s", container.id
+                        )
+                except Exception as exc:
+                    # A bad container must not prevent cleanup of later owned ones.
+                    logging.getLogger(__name__).exception(
+                        "Could not remove owned container %s: %s", container.id, exc
+                    )
+        except DockerSessionError:
+            raise
+        except (DockerException, ValueError, TypeError) as exc:
+            raise DockerSessionError(f"Could not remove stale Bash Trainer containers: {exc}") from exc
+        return tuple(removed)
+
+    def remove_owned_container(self, ref: ContainerRef) -> bool:
+        """Remove one attempt's container after checking both ownership labels.
+
+        A missing container is already clean; ownership mismatches remain errors.
+        """
+        return self.close_and_remove(ref).removed
 
     def _get_owned_container(self, ref: ContainerRef) -> Any | None:
         try:
