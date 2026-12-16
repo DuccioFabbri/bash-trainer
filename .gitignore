@@ -30,6 +30,7 @@ __pycache__/
 # Caches and generated development-tool files
 .cache/
 .pytest_cache/
+.pytest-tmp/
 .mypy_cache/
 .ruff_cache/
 .coverage

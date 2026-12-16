@@ -52,6 +52,7 @@ class FakeContainer:
         self.status = "created"
         self.attrs: dict[str, object] = {}
         self.removed = False
+        self.fail_remove = False
         self.archive: bytes | None = None
 
     def start(self) -> None:
@@ -74,6 +75,8 @@ class FakeContainer:
         self.status = "exited"
 
     def remove(self, force: bool) -> None:
+        if self.fail_remove:
+            raise docker.errors.APIError("remove failed", response=None, explanation="failed")
         self.removed = True
 
 
@@ -98,7 +101,7 @@ class FakeContainers:
         self.options = options
         labels = options["labels"]
         assert isinstance(labels, dict)
-        container = FakeContainer("container-1", labels)
+        container = FakeContainer(f"container-{len(self.created) + 1}", labels)
         self.created.append(container)
         return container
 
@@ -107,6 +110,11 @@ class FakeContainers:
             if container.id == container_id and not container.removed:
                 return container
         raise NotFound("gone")
+
+    def list(self, *, all: bool, filters: dict[str, object]) -> list[FakeContainer]:
+        assert all is True
+        assert filters == {"label": [f"{APP_LABEL}={APP_LABEL_VALUE}"]}
+        return [container for container in self.created if not container.removed]
 
 
 class FakeAPI:
@@ -240,6 +248,35 @@ def test_setup_failure_removes_container_and_wrong_owner_is_preserved() -> None:
     with pytest.raises(ContainerOwnershipError):
         manager.close_and_remove(wrong_ref)
     assert not client.containers.created[1].removed
+
+
+def test_recovery_removes_only_containers_with_both_valid_bash_trainer_labels() -> None:
+    client = FakeDockerClient()
+    manager = DockerSessionManager(client)
+    manager.create(uuid4(), ContainerPolicy())
+    unrelated = FakeContainer("unrelated", {"other": "yes"})
+    client.containers.created.append(unrelated)
+    missing_attempt = FakeContainer("missing-attempt", {APP_LABEL: APP_LABEL_VALUE})
+    client.containers.created.append(missing_attempt)
+
+    assert len(manager.remove_owned_containers()) == 1
+    assert client.containers.created[0].removed
+    assert not unrelated.removed
+    assert not missing_attempt.removed
+
+
+def test_recovery_continues_after_one_owned_container_removal_fails():
+    client = FakeDockerClient()
+    manager = DockerSessionManager(client)
+    first = manager.create(uuid4(), ContainerPolicy())
+    second = manager.create(uuid4(), ContainerPolicy())
+    client.containers.created[0].fail_remove = True
+
+    removed = manager.remove_owned_containers()
+
+    assert removed == (second.container_id,)
+    assert not client.containers.created[0].removed
+    assert client.containers.created[1].removed
 
 
 def test_open_shell_uses_non_privileged_user_and_fixed_workspace() -> None:
