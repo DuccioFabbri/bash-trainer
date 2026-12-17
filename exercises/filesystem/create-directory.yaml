@@ -1,0 +1,22 @@
+id: BASH-0001
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 120
+  tags: [mkdir, directories]
+exercise:
+  title: Create a directory
+  description: Create a directory named reports inside the workspace.
+setup: {}
+evaluation:
+  mode: automatic
+  checks:
+    - type: filesystem
+      path: /workspace/reports
+      condition: exists
+      object_type: directory
+feedback:
+  success: Correct, the reports directory exists.
+  failure: Create the reports directory in the workspace.
+  suggested_solution: mkdir reports

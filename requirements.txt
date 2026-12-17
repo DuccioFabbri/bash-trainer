@@ -1,2 +1,6 @@
 ﻿PyYAML==6.0.4
 docker==7.2.0
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+streamlit==1.45.1
+httpx==0.28.1
