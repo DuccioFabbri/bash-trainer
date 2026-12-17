@@ -17,8 +17,9 @@ from pydantic import BaseModel
 
 from bash_trainer.application.services.attempts import AttemptService, AttemptServiceError
 from bash_trainer.application.services.catalog import ExerciseCatalog
+from bash_trainer.application.services.scheduler import ExerciseScheduler
 from bash_trainer.config import Settings
-from bash_trainer.domain.attempts import AttemptOutcome
+from bash_trainer.domain.attempts import AttemptOutcome, AttemptStatus
 
 logger = logging.getLogger(__name__)
 TOKEN_TTL = timedelta(minutes=5)
@@ -37,6 +38,10 @@ class _Token:
 
 class StartRequest(BaseModel):
     exercise_id: str
+
+
+class SelectRequest(BaseModel):
+    mode: str
 
 
 class TokenRequest(BaseModel):
@@ -65,6 +70,7 @@ def create_app(
     app = FastAPI(title="Bash Trainer API", docs_url=None, redoc_url=None)
     app.state.attempts = attempts
     app.state.catalog = catalog
+    app.state.scheduler = ExerciseScheduler(catalog)
     app.state.settings = settings
     app.state.attempt_repository = attempt_repository or attempts.repository
     app.state.active_attempt_id = None
@@ -97,6 +103,16 @@ def create_app(
             "input_label": item.evaluation.user_input.label if item.evaluation.user_input else None,
         } for item in catalog.enabled_exercises()]}
 
+    @app.post("/api/exercises/select")
+    async def select_exercise(request: SelectRequest):
+        try:
+            item = app.state.scheduler.select(request.mode.upper())
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail="No enabled exercises are available.") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="Choose sequential or random mode.") from exc
+        return {"exercise_id": item.ref.exercise_id}
+
     @app.post("/api/attempts", status_code=201)
     async def start_attempt(request: StartRequest):
         if app.state.active_attempt_id is not None:
@@ -122,7 +138,7 @@ def create_app(
         abandonment_token = secrets.token_urlsafe(32)
         app.state.tokens[started.attempt_id] = _Token("", abandonment_token, started.attempt_id,
                                                        datetime.min.replace(tzinfo=timezone.utc))
-        return {"attempt_id": str(started.attempt_id), "status": "active",
+        return {"attempt_id": str(started.attempt_id), "status": AttemptStatus.RUNNING.value,
                 "abandonment_token": abandonment_token}
 
     @app.post("/api/terminal-token")
@@ -145,7 +161,7 @@ def create_app(
             raise HTTPException(status_code=403, detail="Invalid abandonment credential.")
         record = app.state.attempt_repository.get(request.attempt_id)
         if record is not None and record.outcome is AttemptOutcome.ABANDONED:
-            return {"attempt_id": str(request.attempt_id), "status": "abandoned"}
+            return {"attempt_id": str(request.attempt_id), "status": record.status.value}
         _require_active(app, request.attempt_id)
         try:
             await asyncio.to_thread(attempts.abandon, request.attempt_id)
@@ -156,7 +172,8 @@ def create_app(
                 raise HTTPException(status_code=409, detail=str(exc)) from exc
         app.state.active_attempt_id = None
         app.state.active_terminal = None
-        return {"attempt_id": str(request.attempt_id), "status": "abandoned"}
+        record = app.state.attempt_repository.get(request.attempt_id)
+        return {"attempt_id": str(request.attempt_id), "status": record.status.value}
 
     @app.post("/api/attempts/submit")
     async def submit(request: SubmitRequest):
@@ -169,10 +186,14 @@ def create_app(
                 app.state.active_attempt_id = None
                 app.state.active_terminal = None
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        if response.result.outcome.value == "SUCCESS":
+        record = app.state.attempt_repository.get(request.attempt_id)
+        if record is None:
+            raise HTTPException(status_code=500, detail="Could not read the attempt state.")
+        if record.outcome is not None:
             app.state.active_attempt_id = None
             app.state.active_terminal = None
         return {"outcome": response.result.outcome.value,
+                "status": record.status.value,
                 "failed_checks": list(response.result.failed_check_ids),
                 "message": response.feedback.message,
                 "cleanup_error": response.cleanup_error}
@@ -252,6 +273,20 @@ def create_app(
             except Exception:
                 pass
         finally:
+            # Treat any socket exit as a best-effort abandonment signal. Do
+            # this before terminal cleanup, which can block while a PTY reader
+            # unwinds after cancellation.
+            if app.state.active_attempt_id == attempt_id:
+                try:
+                    await asyncio.to_thread(attempts.abandon, attempt_id)
+                except AttemptServiceError:
+                    pass
+                except Exception:
+                    logger.exception("Could not abandon disconnected attempt %s", attempt_id)
+                finally:
+                    if app.state.active_attempt_id == attempt_id:
+                        app.state.active_attempt_id = None
+                        app.state.active_terminal = None
             for task in tasks:
                 if not task.done():
                     task.cancel()

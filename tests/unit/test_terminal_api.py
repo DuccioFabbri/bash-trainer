@@ -13,7 +13,7 @@ from starlette.websockets import WebSocketDisconnect
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from bash_trainer.config import Settings
-from bash_trainer.domain.attempts import AttemptOutcome
+from bash_trainer.domain.attempts import AttemptOutcome, AttemptStatus
 from bash_trainer.presentation.terminal_api.app import TOKEN_TTL, create_app
 
 
@@ -59,12 +59,13 @@ class Attempts:
         attempt_id = uuid4()
         terminal = Terminal()
         self._active[attempt_id] = (None, exercise, None, terminal)
-        self.repository.records[attempt_id] = SimpleNamespace(outcome=None)
+        self.repository.records[attempt_id] = SimpleNamespace(outcome=None, status=AttemptStatus.RUNNING)
         return SimpleNamespace(attempt_id=attempt_id, terminal=terminal)
 
     def abandon(self, attempt_id):
         self.abandon_calls += 1
         self.repository.records[attempt_id].outcome = AttemptOutcome.ABANDONED
+        self.repository.records[attempt_id].status = AttemptStatus.ABANDONED
         self._active.pop(attempt_id, None)
 
 
@@ -112,6 +113,13 @@ def test_health_and_start_validation(client):
     assert api.post("/api/attempts", json={"exercise_id": "missing"}).status_code == 404
     assert api.post("/api/attempts", json={"exercise_id": "BASH-0001"}).status_code == 201
     assert api.post("/api/attempts", json={"exercise_id": "BASH-0001"}).status_code == 409
+
+
+def test_scheduler_selection_accepts_both_modes_and_rejects_invalid_mode(client):
+    api, _, _ = client
+    assert api.post("/api/exercises/select", json={"mode": "sequential"}).json() == {"exercise_id": "BASH-0001"}
+    assert api.post("/api/exercises/select", json={"mode": "random"}).json() == {"exercise_id": "BASH-0001"}
+    assert api.post("/api/exercises/select", json={"mode": "bad"}).status_code == 422
 
 
 def test_abandonment_browser_preflight_allows_only_configured_frontend(client):
@@ -185,12 +193,13 @@ def test_terminal_forwards_input_resize_ctrl_c_and_consumes_token(client):
         ws.send_json({"type": "input", "data": "\x03"})
         ws.send_json({"type": "resize", "cols": 100, "rows": 30})
         ws.send_text("x")
+        ws.close()
     assert terminal.writes == [b"\x03"]
     assert terminal.resizes == [(100, 30)]
 
     stored = api.app.state.tokens[__import__("uuid").UUID(attempt_id)]
     assert api.post("/api/terminal-token", json={"attempt_id": attempt_id,
-                                                  "abandonment_token": stored.abandonment_token}).status_code == 409
+                                                  "abandonment_token": stored.abandonment_token}).status_code == 404
     with pytest.raises(Exception):
         with ws_connect(api, attempt_id, token):
             pass
@@ -234,6 +243,28 @@ def test_terminal_content_is_not_persisted(client):
         ws.receive_bytes()
         ws.send_json({"type": "input", "data": "secret command"})
     record = repository.get(__import__("uuid").UUID(attempt_id))
-    assert set(vars(record)) == {"outcome"}
+    assert set(vars(record)) == {"outcome", "status"}
     assert "secret command" not in repr(record)
     assert "hello" not in repr(record)
+
+
+def test_websocket_disconnect_abandons_active_attempt(client):
+    api, attempts, repository = client
+    attempt_id, token, _ = begin(api)
+    terminal = attempts._active[__import__("uuid").UUID(attempt_id)][3]
+    def keep_open(size=4096):
+        import time
+        time.sleep(0.01)
+        return b"still connected"
+    terminal.read = keep_open
+    with ws_connect(api, attempt_id, token) as ws:
+        assert ws.receive_json() == {"type": "ready"}
+        ws.send_text("close")
+        ws.close()
+    import time
+    for _ in range(50):
+        if attempts.abandon_calls:
+            break
+        time.sleep(0.02)
+    assert attempts.abandon_calls == 1
+    assert repository.get(__import__("uuid").UUID(attempt_id)).outcome is AttemptOutcome.ABANDONED
