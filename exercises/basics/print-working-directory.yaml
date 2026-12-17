@@ -1,0 +1,23 @@
+id: BASH-0002
+version: 1
+metadata:
+  category: basics
+  enabled: true
+  estimated_duration_seconds: 60
+  tags: [pwd, navigation]
+exercise:
+  title: Print the current directory
+  description: Use pwd to print the current working directory, then confirm the expected path.
+setup: {}
+evaluation:
+  mode: user_input
+  input:
+    type: string
+    label: What path did pwd print?
+    validation:
+      expected: /workspace
+      comparison: normalized
+feedback:
+  success: Correct, the shell starts in /workspace.
+  failure: Check the current directory with pwd.
+  suggested_solution: pwd

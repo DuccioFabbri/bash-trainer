@@ -1,0 +1,17 @@
+id: BASH-0003
+version: 1
+metadata:
+  category: basics
+  enabled: true
+  estimated_duration_seconds: 60
+  tags: [shell, self-assessment]
+exercise:
+  title: Explore the shell
+  description: Try a few shell commands in the terminal, then mark the exercise complete.
+setup: {}
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Nice work exploring the shell.
+  failure: Keep experimenting with simple commands.
+  suggested_solution: Try pwd, ls, and echo "Hello, Bash!"
