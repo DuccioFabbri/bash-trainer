@@ -1,0 +1,58 @@
+id: BASH-0120
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - glob
+  - mv
+  - wildcards
+exercise:
+  title: Organizzare file con i caratteri jolly
+  description: Sposta tutti i file log_*.txt da /workspace/log_da_ordinare a /workspace/log_archiviati.
+    Non spostare note.md.
+setup:
+  filesystem:
+  - path: /workspace/log_da_ordinare
+    type: directory
+  - path: /workspace/log_da_ordinare/log_app.txt
+    type: file
+    content: 'Applicazione.
+
+      '
+  - path: /workspace/log_da_ordinare/log_sistema.txt
+    type: file
+    content: 'Sistema.
+
+      '
+  - path: /workspace/log_da_ordinare/note.md
+    type: file
+    content: 'Da lasciare qui.
+
+      '
+  - path: /workspace/log_archiviati
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/log_archiviati
+    condition: contains_all
+    expected:
+    - log_app.txt
+    - log_sistema.txt
+  - type: filesystem
+    path: /workspace/log_da_ordinare/note.md
+    condition: exists
+    object_type: file
+  - type: filesystem
+    path: /workspace/log_da_ordinare/log_app.txt
+    condition: not_exists
+  - type: filesystem
+    path: /workspace/log_da_ordinare/log_sistema.txt
+    condition: not_exists
+feedback:
+  success: La destinazione contiene log_app.txt e log_sistema.txt; note.md resta nella directory sorgente.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Usa mv con il glob log_*.txt.

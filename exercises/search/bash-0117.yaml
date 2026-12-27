@@ -1,0 +1,46 @@
+id: BASH-0117
+version: 1
+metadata:
+  category: search
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - find
+  - search
+  - cp
+exercise:
+  title: Trovare un file nella gerarchia
+  description: Trova report-final.txt dentro /workspace/archivio e copialo in /workspace/trovati/report-final.txt.
+setup:
+  filesystem:
+  - path: /workspace/archivio
+    type: directory
+  - path: /workspace/archivio/2025
+    type: directory
+  - path: /workspace/archivio/2025/report-final.txt
+    type: file
+    content: 'Rapporto finale 2025.
+
+      '
+  - path: /workspace/archivio/2024
+    type: directory
+  - path: /workspace/archivio/2024/report-draft.txt
+    type: file
+    content: 'Bozza 2024.
+
+      '
+  - path: /workspace/trovati
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/trovati/report-final.txt
+    condition: content_equals
+    expected: 'Rapporto finale 2025.
+
+      '
+feedback:
+  success: La copia deve esistere e avere lo stesso contenuto del sorgente.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Combina find -name e cp.

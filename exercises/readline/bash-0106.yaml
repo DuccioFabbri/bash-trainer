@@ -1,0 +1,22 @@
+id: BASH-0106
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 75
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Modificare parole nella riga
+  description: 'Digita: echo ''uno due tre''. Usa Alt+B e Alt+F per spostarti tra le parole, Alt+D per
+    cancellare la parola successiva e Ctrl+W per cancellare quella precedente. Correggi ed esegui la riga.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Alt+B/Alt+F spostano di una parola; Alt+D e Ctrl+W cancellano parole.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Se Alt è intercettato dal terminale, prova Esc seguito da B, F o D.

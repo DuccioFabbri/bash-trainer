@@ -1,0 +1,27 @@
+id: BASH-0110
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - mkdir
+  - directories
+  - paths
+exercise:
+  title: Creare una struttura di directory
+  description: Crea con un solo comando la struttura /workspace/progetti/bash/esercizi/iniziali usando
+    mkdir -p.
+setup:
+  filesystem: []
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/progetti/bash/esercizi/iniziali
+    condition: exists
+    object_type: directory
+feedback:
+  success: La directory richiesta deve esistere.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: 'Suggerimento: mkdir -p crea anche le directory intermedie.'

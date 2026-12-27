@@ -1,0 +1,31 @@
+id: BASH-0111
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 90
+  tags:
+  - touch
+  - files
+exercise:
+  title: Creare file vuoti
+  description: 'In /workspace/appunti crea tre file vuoti: idee.txt, comandi.txt e note.txt. Puoi usare
+    touch con più nomi.'
+setup:
+  filesystem:
+  - path: /workspace/appunti
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/appunti
+    condition: contains_all
+    expected:
+    - idee.txt
+    - comandi.txt
+    - note.txt
+feedback:
+  success: Devono esistere i tre file richiesti nella directory appunti.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: touch accetta più percorsi come argomenti.

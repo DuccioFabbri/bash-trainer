@@ -1,0 +1,19 @@
+id: BASH-0109
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 90
+  tags: []
+exercise:
+  title: Directory e percorsi
+  description: Esegui pwd e ls -la. Spostati alla directory superiore con cd .., torna alla home con cd
+    ~ e raggiungi /workspace usando un percorso assoluto. Confronta percorsi assoluti e relativi.
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Usa pwd, ls -la, cd .., cd ~ e percorsi assoluti/relativi.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: 'Esercizio autocertificato: la UI non registra i comandi.'

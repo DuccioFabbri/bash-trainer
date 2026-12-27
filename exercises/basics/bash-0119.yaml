@@ -1,0 +1,39 @@
+id: BASH-0119
+version: 1
+metadata:
+  category: files
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - cat
+  - nano
+  - append
+  - files
+exercise:
+  title: Leggere e modificare un file
+  description: 'Leggi /workspace/documenti/bozza.txt con cat o less. Aggiungi una seconda riga: Documento
+    revisionato. Conserva la prima riga.'
+setup:
+  filesystem:
+  - path: /workspace/documenti
+    type: directory
+  - path: /workspace/documenti/bozza.txt
+    type: file
+    content: 'Prima riga originale.
+
+      '
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/documenti/bozza.txt
+    condition: content_equals
+    expected: 'Prima riga originale.
+
+      Documento revisionato
+
+      '
+feedback:
+  success: Il file deve contenere la riga originale seguita da Documento revisionato.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Usa nano oppure printf in modalità append.

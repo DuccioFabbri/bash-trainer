@@ -1,0 +1,23 @@
+id: BASH-0101
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Spostarsi nella riga di comando
+  description: 'Nel terminale digita senza premere Invio: echo ''Bash Trainer''. Usa Ctrl+A per portare
+    il cursore all''inizio, Ctrl+E per tornare alla fine e le frecce sinistra/destra per spostarti di
+    un carattere. Completa quando hai provato i movimenti ed eseguito il comando.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Ctrl+A inizio riga; Ctrl+E fine riga; frecce per caratteri.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Prova Alt+B e Alt+F per spostarti di una parola.

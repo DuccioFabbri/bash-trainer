@@ -1,0 +1,38 @@
+id: BASH-0113
+version: 1
+metadata:
+  category: files
+  enabled: true
+  estimated_duration_seconds: 90
+  tags:
+  - mv
+  - rename
+  - files
+exercise:
+  title: Spostare e rinominare un file
+  description: Sposta /workspace/da_ordinare/riunione.txt in /workspace/archivio e rinominalo verbale.txt.
+setup:
+  filesystem:
+  - path: /workspace/da_ordinare
+    type: directory
+  - path: /workspace/da_ordinare/riunione.txt
+    type: file
+    content: 'Verbale riunione del gruppo.
+
+      '
+  - path: /workspace/archivio
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/archivio/verbale.txt
+    condition: exists
+    object_type: file
+  - type: filesystem
+    path: /workspace/da_ordinare/riunione.txt
+    condition: not_exists
+feedback:
+  success: Deve esistere archivio/verbale.txt e non deve più esistere da_ordinare/riunione.txt.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Con mv puoi spostare e rinominare in un solo comando.

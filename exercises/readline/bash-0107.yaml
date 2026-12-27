@@ -1,0 +1,22 @@
+id: BASH-0107
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 90
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Comandi su più righe
+  description: Esegui un comando su più righe usando una barra rovesciata finale per continuare la riga.
+    Prova anche un comando multilinea racchiuso tra apici singoli. Usa Ctrl+C per annullare una riga incompleta.
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: La barra rovesciata finale continua il comando; apici non chiusi mantengono la shell in continuazione.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: 'Esempio: printf ''%s\\n'' \\ seguito dal testo nella riga successiva.'

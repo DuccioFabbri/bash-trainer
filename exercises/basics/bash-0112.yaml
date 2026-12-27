@@ -1,0 +1,44 @@
+id: BASH-0112
+version: 1
+metadata:
+  category: files
+  enabled: true
+  estimated_duration_seconds: 90
+  tags:
+  - cp
+  - copy
+  - files
+exercise:
+  title: Copiare un file
+  description: Copia /workspace/materiale/bozza.txt in /workspace/consegna/bozza.txt. Non modificare né
+    eliminare l'originale.
+setup:
+  filesystem:
+  - path: /workspace/materiale
+    type: directory
+  - path: /workspace/materiale/bozza.txt
+    type: file
+    content: 'Questa è la bozza originale.
+
+      '
+  - path: /workspace/consegna
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/materiale/bozza.txt
+    condition: content_equals
+    expected: 'Questa è la bozza originale.
+
+      '
+  - type: filesystem
+    path: /workspace/consegna/bozza.txt
+    condition: content_equals
+    expected: 'Questa è la bozza originale.
+
+      '
+feedback:
+  success: Originale e copia devono esistere con lo stesso contenuto.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Usa cp sorgente destinazione.

@@ -1,0 +1,22 @@
+id: BASH-0108
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 90
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Cronologia e ricerca comandi
+  description: Esegui pwd, ls -la e date. Usa freccia su/giù per richiamare la cronologia, modifica un
+    comando e prova Ctrl+R per cercare un comando precedente.
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Frecce su/giù navigano la cronologia; Ctrl+R avvia la ricerca inversa.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: La UI non registra i comandi digitati.

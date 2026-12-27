@@ -1,0 +1,23 @@
+id: BASH-0105
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 75
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Taglia e reinserisci testo
+  description: 'Digita: echo ''copio questa parte''. Usa Ctrl+W per tagliare la parola precedente, Ctrl+K
+    per tagliare fino alla fine e Ctrl+Y per reinserire il testo. Prova anche Alt+D per tagliare la parola
+    successiva.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Ctrl+W/Alt+D tagliano parole; Ctrl+K taglia fino alla fine; Ctrl+Y reinserisce.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: 'Readline usa kill/yank: non è la clipboard grafica di Windows.'

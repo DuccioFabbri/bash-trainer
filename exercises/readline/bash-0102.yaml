@@ -1,0 +1,22 @@
+id: BASH-0102
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Inizio e fine riga
+  description: 'Digita: echo ''uno due tre quattro''. Usa Ctrl+A e Ctrl+E per raggiungere rispettivamente
+    inizio e fine. Inserisci un carattere in posizione intermedia e ripristina la riga.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Ctrl+A porta all'inizio; Ctrl+E alla fine.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Queste sono scorciatoie Readline.

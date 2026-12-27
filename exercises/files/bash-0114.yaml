@@ -1,0 +1,36 @@
+id: BASH-0114
+version: 1
+metadata:
+  category: files
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - rm
+  - delete
+  - files
+exercise:
+  title: Eliminare un file
+  description: Elimina /workspace/tmp/elimina-me.tmp. Non eliminare la directory tmp.
+setup:
+  filesystem:
+  - path: /workspace/tmp
+    type: directory
+  - path: /workspace/tmp/elimina-me.tmp
+    type: file
+    content: 'File temporaneo.
+
+      '
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/tmp/elimina-me.tmp
+    condition: not_exists
+  - type: filesystem
+    path: /workspace/tmp
+    condition: exists
+    object_type: directory
+feedback:
+  success: Il file non deve più esistere e la directory tmp deve restare.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Controlla il percorso prima di usare rm.

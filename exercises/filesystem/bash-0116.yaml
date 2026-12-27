@@ -1,0 +1,51 @@
+id: BASH-0116
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - cp
+  - recursive
+  - directories
+exercise:
+  title: Copiare una directory ricorsivamente
+  description: Copia ricorsivamente /workspace/sorgenti in /workspace/backup/sorgenti, conservando struttura
+    e contenuti.
+setup:
+  filesystem:
+  - path: /workspace/sorgenti
+    type: directory
+  - path: /workspace/sorgenti/config
+    type: directory
+  - path: /workspace/sorgenti/readme.txt
+    type: file
+    content: 'Backup di prova.
+
+      '
+  - path: /workspace/sorgenti/config/app.conf
+    type: file
+    content: 'mode=demo
+
+      '
+  - path: /workspace/backup
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/backup/sorgenti/readme.txt
+    condition: content_equals
+    expected: 'Backup di prova.
+
+      '
+  - type: filesystem
+    path: /workspace/backup/sorgenti/config/app.conf
+    condition: content_equals
+    expected: 'mode=demo
+
+      '
+feedback:
+  success: La copia deve contenere readme.txt e config/app.conf con i contenuti originali.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Usa cp -r; la directory genitore backup esiste già.

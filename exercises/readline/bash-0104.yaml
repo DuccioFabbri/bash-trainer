@@ -1,0 +1,22 @@
+id: BASH-0104
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Cancella fino all'inizio o alla fine
+  description: 'Digita: echo ''testo da modificare''. Prova Ctrl+K per eliminare dal cursore alla fine
+    e Ctrl+U per eliminare fino all''inizio. Ripeti spostando il cursore.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Ctrl+K elimina fino alla fine; Ctrl+U fino all'inizio.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Puoi reinserire il testo tagliato con Ctrl+Y.

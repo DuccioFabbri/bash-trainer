@@ -1,0 +1,26 @@
+id: BASH-0115
+version: 1
+metadata:
+  category: filesystem
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - rmdir
+  - directories
+exercise:
+  title: Rimuovere una directory vuota
+  description: Rimuovi la directory vuota /workspace/da_rimuovere. Non usare la rimozione ricorsiva.
+setup:
+  filesystem:
+  - path: /workspace/da_rimuovere
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/da_rimuovere
+    condition: not_exists
+feedback:
+  success: La directory non deve più esistere.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: rmdir rimuove soltanto directory vuote.

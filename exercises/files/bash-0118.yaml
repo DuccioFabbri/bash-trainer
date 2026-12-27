@@ -1,0 +1,36 @@
+id: BASH-0118
+version: 1
+metadata:
+  category: files
+  enabled: true
+  estimated_duration_seconds: 120
+  tags:
+  - cat
+  - heredoc
+  - printf
+  - files
+exercise:
+  title: Scrivere un file su più righe
+  description: 'Crea /workspace/documenti/promemoria.txt con esattamente tre righe: Prima attività; Verificare
+    i risultati; Inviare il riepilogo. Usa una heredoc o printf.'
+setup:
+  filesystem:
+  - path: /workspace/documenti
+    type: directory
+evaluation:
+  mode: automatic
+  checks:
+  - type: filesystem
+    path: /workspace/documenti/promemoria.txt
+    condition: content_equals
+    expected: 'Prima attività
+
+      Verificare i risultati
+
+      Inviare il riepilogo
+
+      '
+feedback:
+  success: Il file deve contenere le tre righe richieste nello stesso ordine.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: Puoi usare cat > file <<'EOF' ... EOF oppure printf.

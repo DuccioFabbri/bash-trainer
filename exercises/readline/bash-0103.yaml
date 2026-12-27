@@ -1,0 +1,23 @@
+id: BASH-0103
+version: 1
+metadata:
+  category: readline
+  enabled: true
+  estimated_duration_seconds: 60
+  tags:
+  - readline
+  - keyboard
+  - shell
+exercise:
+  title: Cancella a sinistra e a destra
+  description: 'Digita: echo ''abcdef''. Posiziona il cursore tra c e d. Usa Backspace per cancellare
+    il carattere a sinistra; ripeti e usa Ctrl+D per cancellare quello sotto il cursore. Esegui una riga
+    valida.'
+setup:
+  filesystem: []
+evaluation:
+  mode: self_assessment
+feedback:
+  success: Backspace cancella a sinistra; Ctrl+D cancella a destra.
+  failure: Non hai ancora completato tutti i passaggi. Correggi il lavoro e invia nuovamente.
+  suggested_solution: 'Ctrl+D a riga vuota può inviare EOF: prova solo con testo sulla riga.'
