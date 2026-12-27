@@ -39,3 +39,6 @@ htmlcov/
 # Python virtual environments
 .venv/
 venv/
+
+# Node.js dependencies
+node_modules/
